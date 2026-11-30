@@ -8,14 +8,16 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Verificar configuración al iniciar
-transporter.verify((err, success) => {
-  if (err) {
-    console.error('Error con transporter nodemailer:', err);
-  } else {
-    console.log(' Nodemailer listo para enviar correos.');
-  }
-});
+// Verificar configuracion al iniciar (solo fuera de pruebas)
+if (process.env.NODE_ENV !== 'test') {
+  transporter.verify((err, _success) => {
+    if (err) {
+      console.error('Error con transporter nodemailer:', err);
+    } else {
+      console.log('Nodemailer listo para enviar correos.');
+    }
+  });
+}
 
 interface ReservationEmailData {
   userEmail: string;
@@ -113,7 +115,7 @@ export class CorreoService {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🎉 ¡Reserva Confirmada!</h1>
+              <h1>¡Reserva Confirmada!</h1>
             </div>
             <div class="content">
               <p>Hola <strong>${userName}</strong>,</p>
@@ -121,19 +123,19 @@ export class CorreoService {
               
               <div style="margin: 20px 0;">
                 <div class="detail-row">
-                  <span class="detail-label">🏟️ Cancha:</span>
+                  <span class="detail-label">Cancha:</span>
                   <span class="detail-value">${courtName}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">⚽ Deporte:</span>
+                  <span class="detail-label">Deporte:</span>
                   <span class="detail-value">${tipoDeporte}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">📅 Fecha:</span>
+                  <span class="detail-label">Fecha:</span>
                   <span class="detail-value">${fechaFormateada}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="detail-label">🕐 Horario:</span>
+                  <span class="detail-label">Horario:</span>
                   <span class="detail-value">${horaInicio} - ${horaFin}</span>
                 </div>
               </div>

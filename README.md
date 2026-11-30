@@ -1,204 +1,81 @@
-# Sistema de Gestión de Reservas - Centro Deportivo
+# sistema-reservas-canchas
 
-Sistema web orientado a objetos para la gestión de reservas de canchas deportivas, desarrollado con Node.js, TypeScript, React y Prisma.
+Sports court reservation and payment management platform.
 
-## 📋 Descripción
+## Tech stack
+- **Backend:** Node.js, Express.js 5, TypeScript, Prisma ORM 6, SQLite, Nodemailer, JWT, bcryptjs
+- **Frontend:** React 18, Vite, TypeScript, TailwindCSS, Shadcn UI, Axios, React Router
+- **Testing:** Jest, ts-jest, Supertest
 
-Aplicación web que permite a usuarios registrarse, reservar canchas deportivas (fútbol, tenis, básquet), gestionar horarios, realizar pagos en línea y recibir notificaciones por correo electrónico.
+## Getting started
 
-## 🚀 Características
+### Prerequisites
+- Node.js v18 or superior
+- npm or yarn
 
-- ✅ Registro e inicio de sesión con JWT
-- ✅ Gestión de canchas deportivas (CRUD)
-- ✅ Sistema de reservas con detección de conflictos
-- ✅ Procesamiento de pagos simulado
-- ✅ Notificaciones automáticas por email
-- ✅ Panel de administración
-- ✅ Historial de reservas
-- ✅ **Seguridad Mejorada:**
-    - Autenticación JWT robusta
-    - Protección contra inyecciones SQL (Prisma)
-    - Validación estricta de datos
-    - Protección de datos sensibles
-
-## 🛠️ Tecnologías
-
-### Backend
-- Node.js + TypeScript
-- Express.js
-- Prisma ORM
-- SQLite
-- JWT + bcrypt
-- Nodemailer
-- **Jest + Supertest (Testing)**
-
-### Frontend
-- React + Vite
-- TypeScript
-- TailwindCSS
-- Shadcn UI
-- React Router
-- Axios
-
-## 📦 Instalación
-
-### Prerrequisitos
-- Node.js (v18 o superior)
-- npm o yarn
-
-### Backend
-
+### Environment configuration
+Copy `.env.example` in `Backend/`:
 ```bash
-cd Backend
-npm install
-npx prisma generate
-npx prisma migrate dev
-npx prisma db seed
-npm run dev
+cp Backend/.env.example Backend/.env
 ```
 
-### Frontend
+Available environment variables:
+- `DATABASE_URL`: SQLite connection path (default: `file:./dev.db`)
+- `JWT_SECRET`: Secret key for JWT signing
+- `PORT`: Server port (default: `3000`)
+- `NODE_ENV`: Application environment (`development`, `test`, `production`)
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`: SMTP email credentials
 
+### Installation
+Install dependencies for both services:
 ```bash
-cd Frontend
-npm install
-npm run dev
+# Backend
+npm --prefix Backend install
+
+# Frontend
+npm --prefix Frontend install
 ```
 
-## ⚙️ Configuración
-
-### Variables de Entorno (Backend)
-
-Crear archivo `.env` en la carpeta `Backend`:
-
-```env
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="tu_secreto_jwt"
-EMAIL_USER="tu_email@gmail.com"
-EMAIL_PASS="tu_app_password"
-NODE_ENV="development"
-```
-
-## 🧪 Testing
-
-El proyecto incluye una suite completa de pruebas: unitarias, seguridad, integración, rendimiento y E2E.
-
-### Backend (Unitarias, Seguridad, Integración, Rendimiento)
-
-Ejecutar en la carpeta `Backend`:
-
+### Database setup and migrations
+The SQLite database and seed data are created automatically with Prisma:
 ```bash
-# Pruebas Unitarias
-npm test
+# Apply migrations to create dev.db
+npm --prefix Backend run db:migrate
 
-# Pruebas de Seguridad
-npm run test:security
-
-# Pruebas de Integración
-npm run test:integration
-
-# Pruebas de Rendimiento
-npm run test:performance
+# Optional: Seed initial courts and demo user
+npm --prefix Backend run db:seed
 ```
 
-### E2E (End-to-End) con Playwright
-
-Las pruebas E2E verifican el flujo completo del usuario en la aplicación real.
-
-**Requisitos:**
-1. Backend corriendo (`npm run dev` en carpeta `Backend`)
-2. Frontend corriendo (`npm run dev` en carpeta `Frontend`)
-
-**Ejecutar pruebas:**
-
+### Running the application
+Start the development servers:
 ```bash
-cd e2e
-npx playwright test
+# Backend API (http://localhost:3000)
+npm --prefix Backend run dev
+
+# Frontend Client (http://localhost:5173)
+npm --prefix Frontend run dev
 ```
 
-Ver reporte detallado:
+### Running tests
+Execute automated tests in `Backend/`:
 ```bash
-npx playwright show-report
+# Run all test suites (unit, security, integration)
+npm --prefix Backend test
+
+# Run integration tests only
+npm --prefix Backend run test:integration
+
+# Run security tests only
+npm --prefix Backend run test:security
 ```
 
-## 🖥️ Uso
-
-1. **Backend**: Asegúrate de que el servidor esté corriendo en puerto 3000.
-2. **Frontend**: Asegúrate de que el cliente esté corriendo en puerto 8080.
-3. **Abrir navegador**: Ve a `http://localhost:8080` (o el puerto que indique Vite).
-
-### Crear Usuario Admin
-
+### Building for production
 ```bash
-cd Backend
-npx prisma studio
+npm --prefix Backend run build
+npm --prefix Frontend run build
 ```
 
-En Prisma Studio, cambia el campo `rol` de un usuario de "CLIENTE" a "ADMIN".
-
-## 📁 Estructura del Proyecto
-
-```
-Reservas Canchas/
-├── Backend/
-│   ├── src/
-│   │   ├── controllador/     # Controladores
-│   │   ├── services/          # Lógica de negocio
-│   │   ├── rutas/             # Rutas de API
-│   │   ├── middleware/        # Middleware (Auth, etc)
-│   │   ├── security/          # Tests de seguridad
-│   │   └── index.ts           # Punto de entrada
-│   ├── prisma/
-│   │   ├── schema.prisma      # Esquema de BD
-│   │   └── seed.ts            # Datos de prueba
-│   └── package.json
-│
-└── Frontend/
-    ├── src/
-    │   ├── components/        # Componentes React
-    │   ├── pages/             # Páginas
-    │   ├── contexts/          # Context API
-    │   └── services/          # API client
-    └── package.json
-```
-
-## 🏗️ Arquitectura
-
-### Backend (MVC)
-- **Modelos**: Prisma Schema (Usuario, Cancha, Reserva, Pago)
-- **Controladores**: `RegistroController`, `CanchasController`, `ReservacionController`, `PagoController`
-- **Servicios**: `RegistroService`, `CanchasService`, `ReservacionService`, `PagoService`, `CorreoService`
-- **Middleware**: `authMiddleware` (Protección de rutas)
-
-### Frontend
-- **Rutas**: React Router 
-- **Estado**: Context API para autenticación
-- **UI**: Componentes reutilizables con Shadcn UI
-
-## 📡 API Endpoints
-
-### Autenticación
-- `POST /auth/register` - Registrar usuario
-- `POST /auth/login` - Iniciar sesión
-
-### Canchas
-- `GET /canchas` - Listar canchas (Público)
-- `POST /canchas` - Crear cancha (Admin)
-- `PUT /canchas/:id` - Actualizar cancha (Admin)
-- `DELETE /canchas/:id` - Eliminar cancha (Admin)
-
-### Reservas
-- `GET /reservas` - Listar todas (Público - Disponibilidad)
-- `GET /reservas/user/:userId` - Mis reservas
-- `POST /reservas` - Crear reserva (Autenticado)
-- `DELETE /reservas/:id` - Cancelar (Autenticado)
-
-### Pagos
-- `POST /pagos` - Procesar pago (Autenticado)
-
-## 👥 Autores
-
-- **Desarrollador**: GRUPO 5
-- **Proyecto**: Sistema de Gestión de Reservas
-
-
+## Architecture and conventions
+- Detailed architecture and boundaries: [docs/architecture.md](docs/architecture.md)
+- Rules and guidelines for developers and AI agents: [AGENTS.md](AGENTS.md)
+- Code, identifiers, comments, documentation and commits follow strict English language and zero-emoji conventions.

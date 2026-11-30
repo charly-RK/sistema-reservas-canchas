@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { PagoController } from '../controllador/pago.controller';
+import { PagoController } from '../controllers/pago.controller';
 
 const router = Router();
 const pagoController = new PagoController();

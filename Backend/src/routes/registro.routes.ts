@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { RegistroController } from '../controllador/registro.controller';
+import { RegistroController } from '../controllers/registro.controller';
 
 const router = Router();
 const registroController = new RegistroController();

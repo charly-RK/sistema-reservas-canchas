@@ -1,29 +1,40 @@
 import { prisma } from '../prisma';
 
+export interface ProcessPaymentDTO {
+    reserva_id: number;
+    monto?: number;
+    metodo?: 'TARJETA' | 'EFECTIVO' | string;
+}
+
 export class PagoService {
-    async processPayment(data: any) {
-        // Procesar el pago
-        const reservation = await prisma.reserva.findUnique({ where: { id: data.reserva_id } });
-        if (!reservation) throw new Error('Reserva no encontrada');
+    async processPayment(data: ProcessPaymentDTO) {
+        return await prisma.$transaction(async (tx: any) => {
+            const reservation = await tx.reserva.findUnique({ where: { id: data.reserva_id } });
+            if (!reservation) {
+                throw new Error('Reserva no encontrada');
+            }
 
-        if (reservation.estado === 'CANCELADA') throw new Error('No se puede pagar por una reserva cancelada');
+            if (reservation.estado === 'CANCELADA') {
+                throw new Error('No se puede pagar por una reserva cancelada');
+            }
 
-        // Si el pago es exitoso
-        const payment = await prisma.pago.create({
-            data: {
-                reserva_id: data.reserva_id,
-                monto: data.monto,
-                metodo: data.metodo,
-                estado: 'COMPLETADO',
-            },
+            // Registrar el pago
+            const payment = await tx.pago.create({
+                data: {
+                    reserva_id: data.reserva_id,
+                    monto: data.monto,
+                    metodo: data.metodo,
+                    estado: 'COMPLETADO',
+                },
+            });
+
+            // Actualizar estado de la reserva
+            await tx.reserva.update({
+                where: { id: data.reserva_id },
+                data: { estado: 'CONFIRMADA' },
+            });
+
+            return payment;
         });
-
-        // actualizar estado de la reserva
-        await prisma.reserva.update({
-            where: { id: data.reserva_id },
-            data: { estado: 'CONFIRMADA' },
-        });
-
-        return payment;
     }
 }

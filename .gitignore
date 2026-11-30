@@ -40,9 +40,33 @@ Thumbs.db
 *.db-journal
 
 # Prisma
-Backend/prisma/migrations/
 
 # Build
 Backend/dist/
 Frontend/dist/
 Frontend/build/
+
+# Secrets and local configuration
+.env
+.env.local
+.env.*.local
+*.pem
+*.p12
+*.pfx
+certificates/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
+
+# Local AI assistant state (keep the shared instruction files, ignore personal state)
+.claude/settings.local.json
+.claude/projects/
+.system_generated/
+scratch/
+.temp/
+
